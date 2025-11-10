@@ -1,73 +1,76 @@
-# React + TypeScript + Vite
+# 🧩 Volunteer Connect — Project Documentation
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 📘 Overview
 
-Currently, two official plugins are available:
+**Volunteer Connect** is a modern, serverless **volunteer management and event coordination platform** built using **React (Vite + TypeScript)** on the frontend and **Firebase (Authentication, Firestore, and Storage)** as the backend infrastructure.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+It enables **organizers** to easily create, manage, and track volunteer opportunities, while **volunteers** can register, participate, and track their contributions — all in real time.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## ⚙️ Architecture Overview
 
-## Expanding the ESLint configuration
+The application follows a **client-centric, serverless architecture**, meaning the frontend communicates **directly** with Firebase services.  
+There is **no separate REST API or backend server** — all CRUD and auth logic are managed through Firebase SDKs.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### **Tech Stack**
+- **Frontend:** React (Vite + TypeScript + TailwindCSS + Shadcn/UI)
+- **Backend (Serverless):** Firebase Authentication, Cloud Firestore, Firebase Storage
+- **Realtime Sync:** Firestore snapshot listeners + React state hooks
+- **Hosting:** Firebase Hosting or Vercel (optional)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🧭 User Roles & Flows
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### 👩‍💼 Organizer
+- Creates and manages events through an event form dialog.
+- Views analytics such as:
+  - Total Events
+  - Active Events
+  - Volunteer Registrations
+- Can edit, delete, or view event details.
+- Data stored in Firestore under the `events` collection, linked via `organizerId`.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 🙋 Volunteer
+- Maintains a personal profile with details like interests, skills, and availability.
+- Views:
+  - **Upcoming Events** they’ve joined
+  - **Past Events** with contributed hours
+  - **Achievements and Badges**
+- Data stored in the Firestore `users` collection.
+- Dashboard includes summary stats and gamified impact tracking.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## 🗃️ Firestore Data Structure
+
+```plaintext
+users/
+  {userId}:
+    name
+    email
+    role ("volunteer" | "organizer")
+    skills
+    interests
+    totalHours
+    badgesEarned
+
+events/
+  {eventId}:
+    title
+    category
+    date
+    location
+    description
+    totalSpots
+    registrations
+    organizerId
+    status ("Active" | "Completed")
+
+registrations/
+  {registrationId}:
+    userId
+    eventId
+    joinedAt
+    hoursContributed
