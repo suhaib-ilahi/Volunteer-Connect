@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Heart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { registerUser } from "../../server/auth";
 
 export default function Signup() {
   const [, setLocation] = useLocation();
@@ -15,14 +16,19 @@ export default function Signup() {
   
   const urlRole = new URLSearchParams(searchParams).get("role");
   
+  const [isRegistering, setIsRegistering] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(urlRole || "volunteer");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     //todo: remove mock functionality
+    if(!isRegistering){
+      await registerUser(email,password);
+      setIsRegistering(true);
+    }
     toast({
       title: "Account Created!",
       description: `Welcome to VolunteerConnect as a ${role}`,
@@ -41,7 +47,7 @@ export default function Signup() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-4">
             <Heart className="h-8 w-8 text-primary fill-primary" />
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-chart-2 bg-clip-text text-transparent">
+            <span className="text-2xl font-bold bg-linear-to-r from-primary to-chart-2 bg-clip-text text-transparent">
               VolunteerConnect
             </span>
           </Link>

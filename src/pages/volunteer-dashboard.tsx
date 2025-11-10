@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,9 @@ import { EventCard } from "@/components/event-card";
 import { Calendar, MapPin, Award, Clock, TrendingUp } from "lucide-react";
 import educationEventImage from "@assets/generated_images/Education_volunteer_event_4a118ec5.png";
 import beachCleanupImage from "@assets/generated_images/Beach_cleanup_event_e2936e94.png";
+import VolunteerProfileDialog from "../components/VolunteerProfile-Dialog";
+import { auth } from "../../server";
+import { getVolunteerProfile, VolunteerProfileData } from "../../server/user";
 
 //todo: remove mock functionality
 const upcomingEvents = [
@@ -70,15 +73,36 @@ const badges = [
 
 export default function VolunteerDashboard() {
   const [activeTab, setActiveTab] = useState("upcoming");
+  const [profile, setProfile] = useState<VolunteerProfileData | null>(null);
+  
+useEffect(() => {
+  const fetchProfile = async () => {
+    if (auth.currentUser) {
+      const data = await getVolunteerProfile(auth.currentUser.uid);
+      setProfile(data);
+    }
+  };
+  fetchProfile();
+}, []);
+
+function getInitials(name: string): string {
+  if (!name) return "";
+  const parts = name.trim().split(" ");
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
   return (
     <div className="min-h-screen py-8">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">My Dashboard</h1>
+         <h1 className="text-3xl md:text-4xl font-bold mb-2">My Dashboard</h1>
+          <div className="flex justify-between">
           <p className="text-lg text-muted-foreground">
             Track your volunteer journey and upcoming events
           </p>
+          <VolunteerProfileDialog />
+                 </div >
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
@@ -86,14 +110,17 @@ export default function VolunteerDashboard() {
             <div className="flex items-center gap-4">
               <Avatar className="h-16 w-16">
                 <AvatarImage src="" />
-                <AvatarFallback className="text-xl">JD</AvatarFallback>
+                <AvatarFallback className="text-xl">{getInitials(profile?.name || "")}</AvatarFallback>
               </Avatar>
               <div>
-                <h3 className="font-semibold text-lg" data-testid="text-volunteer-name">John Doe</h3>
-                <p className="text-sm text-muted-foreground">Volunteer</p>
+                <h3 className="font-semibold text-lg" data-testid="text-volunteer-name">{profile?.name || "JD"}</h3>
+                <p className="text-sm text-muted-foreground">Volunteer - NOVICE</p>
               </div>
             </div>
           </Card>
+
+
+
 
           <Card className="p-6">
             <div className="flex items-center gap-3 mb-2">
@@ -211,8 +238,12 @@ export default function VolunteerDashboard() {
                   <span className="font-semibold">12</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Favorite category</span>
-                  <Badge>Education</Badge>
+                  <span className="text-sm text-muted-foreground">Interest </span>
+                  <Badge>{profile?.interests}</Badge>
+                </div>
+                <div className="flex justify-between border-t pt-4 items-center">
+                  <span className="text-sm text-muted-foreground">Bio</span>
+                  <Badge>{profile?.bio}</Badge>
                 </div>
               </div>
             </Card>

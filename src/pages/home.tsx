@@ -83,7 +83,7 @@ export default function Home() {
             alt="Volunteers working together"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-900/70 via-purple-800/60 to-teal-900/50" />
+          <div className="absolute inset-0 bg-linear-to-r from-purple-900/70 via-purple-800/60 to-teal-900/50" />
         </div>
 
         <div className="relative z-10 container mx-auto px-4 md:px-6">
@@ -189,7 +189,7 @@ export default function Home() {
 
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4 md:px-6">
-          <Card className="p-8 md:p-12 text-center bg-gradient-to-r from-primary/10 to-chart-2/10">
+          <Card className="p-8 md:p-12 text-center bg-linear-to-r from-primary/10 to-chart-2/10">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Ready to Make an Impact?
             </h2>

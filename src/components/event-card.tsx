@@ -4,19 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar, MapPin, Users } from "lucide-react";
 import { Link } from "wouter";
-
-export interface EventCardProps {
-  id: string;
-  title: string;
-  category: string;
-  date: string;
-  location: string;
-  image: string;
-  organizerName: string;
-  organizerAvatar?: string;
-  spotsLeft: number;
-  totalSpots: number;
-}
+import type { EventData } from "../../server/interface";
 
 export function EventCard({
   id,
@@ -29,7 +17,7 @@ export function EventCard({
   organizerAvatar,
   spotsLeft,
   totalSpots,
-}: EventCardProps) {
+}: EventData) {
   return (
     <Card className="overflow-hidden hover-elevate transition-all duration-300 group" data-testid={`card-event-${id}`}>
       <div className="relative aspect-video overflow-hidden">

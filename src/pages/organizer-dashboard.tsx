@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,45 +9,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Calendar, Users, Edit, Trash2, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getEventsByOrganizer } from "../../server/db";
+import type { EventData } from "../../server/interface";
+import { auth } from "../../server";
 
-//todo: remove mock functionality
-const initialEvents = [
-  {
-    id: "1",
-    title: "Teach Children at Local School",
-    category: "Education",
-    date: "March 15, 2025",
-    location: "Downtown Community Center",
-    status: "Active",
-    registrations: 12,
-    totalSpots: 20,
-  },
-  {
-    id: "2",
-    title: "Beach Cleanup Initiative",
-    category: "Environment",
-    date: "March 18, 2025",
-    location: "Sunset Beach",
-    status: "Active",
-    registrations: 15,
-    totalSpots: 30,
-  },
-  {
-    id: "3",
-    title: "Community Food Drive",
-    category: "Community",
-    date: "February 28, 2025",
-    location: "City Center",
-    status: "Completed",
-    registrations: 15,
-    totalSpots: 15,
-  },
-];
 
 export default function OrganizerDashboard() {
-  const [events, setEvents] = useState(initialEvents);
+  const [events, setEvents] = useState<EventData[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const { toast } = useToast();
+
+ const organizerId: string|undefined = auth.currentUser?.uid;
+
+  
+useEffect(() => {
+    const fetchOrganizerEvents = async () => {
+      const data = await getEventsByOrganizer(organizerId);
+      setEvents(data);
+    };
+
+    fetchOrganizerEvents();
+  }, [organizerId]);
+
 
   const handleCreateEvent = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

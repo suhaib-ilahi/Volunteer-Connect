@@ -4,9 +4,11 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar, MapPin, Users, Clock, Mail, Phone, ArrowLeft, CheckCircle2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import educationEventImage from "@assets/generated_images/Education_volunteer_event_4a118ec5.png";
+import type { EventData } from "../../server/interface";
+import { getEventById } from "../../server/db";
 
 //todo: remove mock functionality
 const eventData: Record<string, any> = {
@@ -39,10 +41,34 @@ export default function EventDetail() {
   const [, params] = useRoute("/events/:id");
   const { toast } = useToast();
   const [isRegistered, setIsRegistered] = useState(false);
+  const [loading,setLoading] = useState(true);
+  const [eventData,setEventData] = useState<EventData>()
   
-  const event = params?.id ? eventData[params.id] : null;
+    useEffect(() => {
+    const fetchEvent = async () => {
+      if (!params?.id) return;
 
-  if (!event) {
+      setLoading(true);
+      const data = await getEventById(params.id);
+
+      setEventData(data);
+      setLoading(false);
+    };
+
+    fetchEvent();
+  }, [params?.id]);
+
+const handleRegister = () => {
+    setIsRegistered(true);
+    toast({
+      title: "Registration Successful!",
+      description: "You've been registered for this event. Check your email for details.",
+    });
+  };
+
+
+
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Card className="p-8 text-center">
@@ -55,23 +81,16 @@ export default function EventDetail() {
     );
   }
 
-  const handleRegister = () => {
-    setIsRegistered(true);
-    toast({
-      title: "Registration Successful!",
-      description: "You've been registered for this event. Check your email for details.",
-    });
-  };
 
   return (
     <div className="min-h-screen">
       <div className="relative h-80 md:h-96 overflow-hidden">
         <img
-          src={event.image}
-          alt={event.title}
+          src={eventData && eventData.image}
+          alt={eventData && eventData.title}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-background to-transparent" />
       </div>
 
       <div className="container mx-auto px-4 md:px-6 -mt-20 relative z-10">
@@ -87,39 +106,39 @@ export default function EventDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
             <Card className="p-6 md:p-8">
-              <Badge className="mb-4">{event.category}</Badge>
+              <Badge className="mb-4">{eventData && eventData.category}</Badge>
               <h1 className="text-3xl md:text-4xl font-bold mb-4" data-testid="text-event-title">
-                {event.title}
+                {eventData && eventData.title}
               </h1>
 
               <div className="flex items-center gap-3 mb-6">
                 <Avatar className="h-12 w-12">
-                  <AvatarImage src={event.organizerAvatar} />
-                  <AvatarFallback>{event.organizerName[0]}</AvatarFallback>
+                  <AvatarImage src={eventData&& eventData.organizerAvatar} />
+                  <AvatarFallback>{eventData&&eventData.organizerName[0]}</AvatarFallback>
                 </Avatar>
                 <div>
                   <p className="font-medium">Organized by</p>
-                  <p className="text-sm text-muted-foreground">{event.organizerName}</p>
+                  <p className="text-sm text-muted-foreground">{eventData&&eventData.organizerName}</p>
                 </div>
               </div>
 
               <div className="space-y-3 mb-6">
                 <div className="flex items-center gap-3 text-muted-foreground">
                   <Calendar className="h-5 w-5" />
-                  <span data-testid="text-event-date">{event.date}</span>
+                  <span data-testid="text-event-date">{eventData?.date}</span>
                 </div>
                 <div className="flex items-center gap-3 text-muted-foreground">
                   <Clock className="h-5 w-5" />
-                  <span>{event.time}</span>
+                  <span>{eventData?.time}</span>
                 </div>
                 <div className="flex items-center gap-3 text-muted-foreground">
                   <MapPin className="h-5 w-5" />
-                  <span data-testid="text-event-location">{event.address}</span>
+                  <span data-testid="text-event-location">{eventData?.address}</span>
                 </div>
                 <div className="flex items-center gap-3 text-muted-foreground">
                   <Users className="h-5 w-5" />
                   <span>
-                    {event.spotsLeft} of {event.totalSpots} spots available
+                    {eventData?.spotsLeft} of {eventData?.totalSpots} spots available
                   </span>
                 </div>
               </div>
@@ -127,14 +146,14 @@ export default function EventDetail() {
               <div className="border-t pt-6">
                 <h2 className="text-2xl font-semibold mb-4">About This Event</h2>
                 <p className="text-muted-foreground leading-relaxed mb-6">
-                  {event.description}
+                  {eventData?.description}
                 </p>
 
                 <h3 className="text-xl font-semibold mb-3">Requirements</h3>
                 <ul className="space-y-2">
-                  {event.requirements.map((req: string, index: number) => (
+                  {eventData?.requirements.map((req: string, index: number) => (
                     <li key={index} className="flex items-start gap-2">
-                      <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                      <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                       <span className="text-muted-foreground">{req}</span>
                     </li>
                   ))}
@@ -147,14 +166,14 @@ export default function EventDetail() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <Mail className="h-5 w-5 text-muted-foreground" />
-                  <a href={`mailto:${event.contactEmail}`} className="text-primary hover:underline">
-                    {event.contactEmail}
+                  <a href={`mailto:${eventData?.contactEmail}`} className="text-primary hover:underline">
+                    {eventData?.contactEmail}
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="h-5 w-5 text-muted-foreground" />
-                  <a href={`tel:${event.contactPhone}`} className="text-primary hover:underline">
-                    {event.contactPhone}
+                  <a href={`tel:${eventData?.contactPhone}`} className="text-primary hover:underline">
+                    {eventData?.contactPhone}
                   </a>
                 </div>
               </div>
@@ -164,7 +183,7 @@ export default function EventDetail() {
           <div className="lg:col-span-1">
             <Card className="p-6 sticky top-20">
               <div className="text-center mb-6">
-                <div className="text-3xl font-bold mb-2">{event.spotsLeft}</div>
+                <div className="text-3xl font-bold mb-2">{eventData?.spotsLeft}</div>
                 <div className="text-sm text-muted-foreground">Spots Remaining</div>
               </div>
 
@@ -200,15 +219,15 @@ export default function EventDetail() {
               <div className="mt-6 pt-6 border-t space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Date</span>
-                  <span className="font-medium">{event.date}</span>
+                  <span className="font-medium">{eventData?.date}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Time</span>
-                  <span className="font-medium">{event.time}</span>
+                  <span className="font-medium">{eventData?.time}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Category</span>
-                  <Badge variant="outline">{event.category}</Badge>
+                  <Badge variant="outline">{eventData?.category}</Badge>
                 </div>
               </div>
             </Card>

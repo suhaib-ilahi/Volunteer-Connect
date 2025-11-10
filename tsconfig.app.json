@@ -25,5 +25,5 @@
     "composite": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src"]
+  "include": ["src","server"]
 }

@@ -6,21 +6,30 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Heart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
+import { loginUser } from "../../server/auth";
+import { useAuth } from "../contexts/useAuth";
 export default function Login() {
+  const {userLoggedIn} = useAuth()
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSigningIn,setIsSigningIn] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit =async (e: React.FormEvent) => {
     e.preventDefault();
     //todo: remove mock functionality
+    if(!isSigningIn){
+     const user =  await loginUser(email,password)
+      setIsSigningIn(true) 
+      console.log(user)
+    }
     toast({
       title: "Login Successful!",
       description: "Welcome back to VolunteerConnect",
     });
     setLocation("/volunteer-dashboard");
+
   };
 
   return (
@@ -29,7 +38,7 @@ export default function Login() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-4">
             <Heart className="h-8 w-8 text-primary fill-primary" />
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-chart-2 bg-clip-text text-transparent">
+            <span className="text-2xl font-bold bg-linear-to-r from-primary to-chart-2 bg-clip-text text-transparent">
               VolunteerConnect
             </span>
           </Link>
@@ -45,7 +54,7 @@ export default function Login() {
               type="email"
               placeholder="your@email.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e :React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
               required
               data-testid="input-email"
             />
@@ -58,7 +67,7 @@ export default function Login() {
               type="password"
               placeholder="••••••••"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e :React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
               required
               data-testid="input-password"
             />
