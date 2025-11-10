@@ -10,6 +10,9 @@ It enables **organizers** to easily create, manage, and track volunteer opportun
 
 ## ⚙️ Architecture Overview
 
+![App Architecture](./attached_assets/generated_images/image.png)
+
+
 The application follows a **client-centric, serverless architecture**, meaning the frontend communicates **directly** with Firebase services.  
 There is **no separate REST API or backend server** — all CRUD and auth logic are managed through Firebase SDKs.
 
